@@ -1,0 +1,12 @@
+X-Reader (add-on for XBPM)
+Copyright 2026 Calibrum Sp. z o.o.
+
+Licensed under the Apache License, Version 2.0.
+
+python/xreader_addon/fonts contains the DejaVu fonts (free licence based on Bitstream Vera, see
+LICENSE-DejaVu.txt there).
+
+Libraries installed with the add-on, under their own licences:
+  pypdf (BSD-3-Clause), pdfplumber (MIT), pdfminer.six (MIT), pypdfium2 (Apache-2.0 or BSD-3-Clause,
+  with PDFium under BSD-3-Clause), Pillow (MIT-CMU), charset-normalizer (MIT), cryptography (Apache-2.0 or
+  BSD-3-Clause), reportlab (BSD-3-Clause), cffi (MIT-0), pycparser (BSD-3-Clause).
