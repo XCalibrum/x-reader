@@ -1,11 +1,11 @@
 {
   "id": "x-reader",
   "name": "X-Reader",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "api_version": 1,
   "module": "xreader_addon",
   "description": {
-    "pl": "PDF dla agentów: czytanie tekstu i tabel, łączenie, dzielenie, obracanie i wypełnianie formularzy.",
-    "en": "PDF for agents: read text and tables, merge, split, rotate and fill in forms."
+    "pl": "PDF dla agentów: czytanie tekstu i tabel, łączenie, dzielenie, obracanie, wypełnianie formularzy i zamiana na DOCX do edycji.",
+    "en": "PDF for agents: read text and tables, merge, split, rotate, fill in forms and convert to DOCX for editing."
   }
 }

@@ -14,11 +14,18 @@ darmowe biblioteki (bez AGPL). English: [README.md](README.md).
 ## Narzędzia
 
 `info`, `read`, `tables`, `arrange` (łączenie, dzielenie, przestawianie, obracanie), `stamp` (dopisanie tekstu,
-podpisu, pieczęci albo znaku wodnego), `fill_form`. Plik podaje się jako
+podpisu, pieczęci albo znaku wodnego), `fill_form`, `to_docx` (PDF na edytowalny DOCX). Plik podaje się jako
 id, odnośnik `{"$file": …}` albo ścieżkę `attachments/…` przebiegu. Zmiany zawsze zapisują się jako **nowy plik**.
 
 Komendy lokalne `x_reader_files` i `x_reader_read` działają na plikach PDF, które ktoś albo coś odkłada na serwerze
 do `var/addons-data/x-reader/files`.
+
+## Zmiana treści PDF
+
+`to_docx` (X-Reader), potem `read` i `edit` (X-Office), na koniec `convert` na `pdf` (X-Office, wymaga LibreOffice na
+serwerze XBPM). Bez LibreOffice wynikiem zostaje DOCX. Układ jest odtwarzany z położeń tekstu, więc podobny, ale nie
+identyczny: kolumny, rysunki wektorowe i obrócony tekst nie przechodzą, a czcionki, których serwer nie ma, są
+zastępowane. Agent potrzebuje obu serwerów MCP.
 
 ## W procesie
 
@@ -28,8 +35,7 @@ narzędzia (`tool:<krok>.stamp.file`).
 
 ## Ograniczenia
 
-Pliki do 10 MB. Skanów nie rozpoznaje. Nie poprawia tekstu wewnątrz PDF: popraw dokument źródłowy w X-Office i zamień
-go na PDF. Wartości w formularzu rysuje przeglądarka PDF.
+Pliki do 10 MB. Skanów nie rozpoznaje. Wartości w formularzu rysuje przeglądarka PDF.
 
 ## Rozwój
 

@@ -6,12 +6,13 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
-from xreader_addon import pdf
+from xreader_addon import pdf, to_docx
 from xreader_addon.pdf import Invalid
 
 #: zmienia się razem z zestawem narzędzi, więc trwający przebieg nie dostanie czegoś innego niż widział
-KEY = "2"
+KEY = "3"
 MAX_PARTS = 50
+DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
 _FILE = {
     "description": 'Plik PDF: id, odnośnik {"$file": {"id": …}} albo ścieżka attachments/… z katalogu roboczego.',
@@ -74,6 +75,14 @@ def tool_list() -> list[dict[str, Any]]:
             False,
         ),
         (
+            "to_docx",
+            "Zamienia PDF na edytowalny DOCX (akapity, nagłówki, listy, tabele, obrazy). Żeby zmienić treść PDF: "
+            "to_docx, potem X-Office read i edit, a na koniec X-Office convert na pdf. Układ jest przybliżony "
+            "(notes mówi, co mogło nie przejść). Skanów nie rozpoznaje.",
+            _schema({"file": _FILE, "pages": _PAGES, "name": _STRING}, "file"),
+            False,
+        ),
+        (
             "fill_form",
             "Wypełnia pola formularza PDF (nazwy z info; pole wyboru: true albo false) i zapisuje nowy plik.",
             _schema({"file": _FILE, "values": {"type": "object"}, "name": _STRING}, "file", "values"),
@@ -86,11 +95,11 @@ def tool_list() -> list[dict[str, Any]]:
     ]
 
 
-def _name(value: Any, fallback: str = "") -> str:
+def _name(value: Any, fallback: str = "", suffix: str = ".pdf") -> str:
     name = str(value or "").strip() or fallback
     if not name:
         raise Invalid("Podaj nazwę pliku.")
-    return name if name.lower().endswith(".pdf") else f"{name}.pdf"
+    return name if name.lower().endswith(suffix) else f"{name}{suffix}"
 
 
 class Tools:
@@ -116,8 +125,8 @@ class Tools:
             self.host.mark_foreign("file", found["name"])
         return found
 
-    async def _saved(self, call: Any, name: str, data: bytes) -> dict[str, Any]:
-        ref = await self.host.save_file(call.session, call.actor, name, data, "application/pdf")
+    async def _saved(self, call: Any, name: str, data: bytes, mime: str = "application/pdf") -> dict[str, Any]:
+        ref = await self.host.save_file(call.session, call.actor, name, data, mime)
         self.host.record_audit(
             call.session, "save", ref["id"], {"name": ref["name"]}, actor_id=call.actor.user_id, run_id=call.run_id
         )
@@ -149,6 +158,11 @@ class Tools:
                 items.append(entry)
             data = await asyncio.to_thread(pdf.stamp, source["data"], items)
             return await self._saved(call, _name(args.get("name"), source["name"]), data)
+        if name == "to_docx":
+            data, notes = await asyncio.to_thread(to_docx.convert, source["data"], args.get("pages"))
+            stem = source["name"].removesuffix(".pdf").removesuffix(".PDF")
+            saved = await self._saved(call, _name(args.get("name"), stem, ".docx"), data, DOCX)
+            return {**saved, "notes": notes}
         if name == "fill_form":
             data = await asyncio.to_thread(pdf.fill_form, source["data"], dict(args.get("values") or {}))
             return await self._saved(call, _name(args.get("name"), source["name"]), data)

@@ -15,11 +15,19 @@ An add-on for [XBPM](https://github.com/XCalibrum/abpm): PDF tools for AI agents
 ## Tools
 
 `info`, `read`, `tables`, `arrange` (merge, split, reorder, rotate), `stamp` (add text, signature, stamp image or
-watermark), `fill_form`. A tool takes a file as an id, a
+watermark), `fill_form`,
+`to_docx` (PDF to an editable DOCX). A tool takes a file as an id, a
 `{"$file": …}` reference or an `attachments/…` path of the run. Changes are always saved as a **new file**.
 
 Local commands `x_reader_files` and `x_reader_read` work on PDF files that somebody or something puts into
 `var/addons-data/x-reader/files` on the server.
+
+## Editing the content of a PDF
+
+`to_docx` (X-Reader), then `read` and `edit` (X-Office), then `convert` to `pdf` (X-Office, needs LibreOffice on the
+XBPM server). Without LibreOffice the result stays a DOCX. The layout is rebuilt from the text positions, so it is
+close but not identical: columns, vector drawings and rotated text do not carry over, and fonts that the server does
+not have are replaced. Give the agent both MCP servers.
 
 ## In a process
 
@@ -29,8 +37,7 @@ next steps get the new file from the tool result (`tool:<step>.stamp.file`).
 
 ## Limits
 
-Files up to 10 MB. No text recognition in scans. Editing text inside a PDF is not supported: edit the source document
-with X-Office and convert it to PDF. Filled form values are drawn by the PDF viewer.
+Files up to 10 MB. No text recognition in scans. Filled form values are drawn by the PDF viewer.
 
 ## Development
 
